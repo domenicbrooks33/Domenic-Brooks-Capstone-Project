@@ -1,0 +1,5 @@
+# The whole island: every cell with precipitation data (precip.valid_frac).
+# The domain does NOT depend on the normalizer, so direct results are identical whichever normalizer is used.
+description: All of Oahu (cells with Longman data)
+elev_limit_m: null     # e.g. 200: keep only positions whose footprint-mean elevation is within 200 m of the watershed's own (next semester)
+polygon: null          # optional shapefile/GeoJSON path: keep only cells inside it

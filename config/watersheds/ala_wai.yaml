@@ -1,0 +1,11 @@
+id: ala_wai
+name: Ala Wai
+region: south
+selector:            # TODO: replace with your existing exact selector (e.g. field: objectid, values: ['<id>'], match: equals)
+  field: null        # null = search every text column
+  values:
+  - Ala Wai
+  match: contains
+dissolve: true
+crs_override: null
+colour: "#E66100"

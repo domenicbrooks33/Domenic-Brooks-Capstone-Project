@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sstcap"
+version = "0.1.0"
+description = "SST Capstone Project: stochastic storm transposition for Oahu watersheds (RainyDay-based)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "pandas", "xarray", "netCDF4", "rasterio", "geopandas", "shapely>=2", "pyyaml", "matplotlib"]
+
+[project.optional-dependencies]
+maps = ["cmweather", "contextily"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

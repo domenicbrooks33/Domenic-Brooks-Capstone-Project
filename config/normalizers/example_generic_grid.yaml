@@ -1,0 +1,6 @@
+# Template for any other re-scaling dataset (e.g. PRISM mean precipitation, Atlas 14 at another ARI exported as a 2-D grid).
+# kind: grid reads a 2-D NetCDF variable or a GeoTIFF (lon/lat), interpolated bilinearly to the precipitation grid.
+kind: grid
+path: ../data/static/PRISM/prism_ppt_annual.tif
+var: null
+scale_to_mm: 1.0

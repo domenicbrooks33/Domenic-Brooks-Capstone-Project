@@ -1,0 +1,21 @@
+name: sstcap
+channels: [conda-forge]
+dependencies:
+  - python=3.12
+  - numpy
+  - scipy
+  - pandas
+  - xarray
+  - netcdf4
+  - rasterio
+  - geopandas
+  - shapely>=2
+  - pyyaml
+  - matplotlib
+  - contextily
+  - cmweather
+  - jupyterlab
+  - pytest
+  - pip
+  - pip:
+      - -e .

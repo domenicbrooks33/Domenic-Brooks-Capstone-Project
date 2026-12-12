@@ -1,0 +1,9 @@
+# Isopercental re-scaling field: NOAA Atlas 14 Vol. 4, 5-year, 72-hour, mean estimate.
+kind: atlas14
+path: data/static/Atlas_14/a14_hawaii_1-3_day_duration.nc
+ari: 5
+duration_days: 3
+confidence: mean
+region: hi
+var: null
+scale_to_mm: 1.0

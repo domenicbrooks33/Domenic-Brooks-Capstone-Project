@@ -1,0 +1,11 @@
+id: waimea
+name: Waimea
+region: north
+selector:
+  field: objectid
+  values:
+  - '480'
+  match: equals
+dissolve: true
+crs_override: null
+colour: "#5D3A9B"

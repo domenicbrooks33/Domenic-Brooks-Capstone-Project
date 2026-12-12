@@ -1,0 +1,48 @@
+# SST Capstone Project: study configuration.
+# Relative paths are relative to the project root (the folder that holds config/, src/, notebooks/).
+# Each section maps to one step of the methodology (paper Section 2).
+
+paths:
+  precip: data/precip/Combined_data/Longman_1990_2014_HST.nc   # daily rainfall, regridded (463 m), local-date labels
+  watersheds: data/static/GIS/Watersheds/Watersheds.shp         # statewide watershed polygons
+  dem: data/static/GIS/Oahu_DEM_800m.tif                        # used only for maps and (later) elevation-limited domains
+  outputs: outputs
+
+precip:                        # 2.1.2 Datasets
+  var: rainfall
+  months: [10, 11, 12, 1, 2, 3, 4]   # wet season only
+  valid_frac: 0.95                   # a cell has data if it is valid on >= this share of the retained days
+
+watersheds: [ala_wai, waimea]  # config/watersheds/<id>.yaml (selectors into the shapefile)
+
+domain: oahu_all               # config/domains/<name>.yaml        2.2.2 transposition domain
+normalizer: atlas14_5yr_72h    # config/normalizers/<name>.yaml    2.2.4 re-scaling (isopercental) dataset
+
+catalog:                       # 2.2.3 storm catalogs
+  duration_days: 3             # 72 h
+  n_storms: 250                # ~10 per year over 25 years
+  time_separation_h: 144       # kept storms END >= 144 h apart, i.e. >= 3 clear days between two 72-h windows
+  kinds: [I, W]                # I = best position anywhere in the domain; W = the watershed's own position (control)
+  n_sub: 10                    # fractional mask: n x n sub-samples per cell
+
+sst:                           # 2.2.5 resampling
+  methods: [direct, iso]
+  n_years: 10000
+  n_realizations: 100
+  seed: 20261201
+  zero_if_all_below_mm: 0.5    # RainyDay: a window whose cells are all < 0.5 mm reads 0
+  n_years_rule: catalog        # rate = storms / years that contain a catalog storm (RainyDay)
+  return_levels: [2, 5, 10, 25, 50, 100, 200, 500, 1000]
+
+bootstrap:                     # 2.3.2 year bootstrap of the SST curves
+  n: 200
+  n_years: 10000
+  levels: [2, 5, 10, 25, 50, 100, 200, 500, 1000]
+
+observed:                      # 2.3.3 observed watershed PF
+  min_windows: 30              # a calendar year needs at least this many wet-season windows to give an annual maximum
+  bootstrap_n: 1000
+  levels: [2, 5, 10, 25]
+
+compare:                       # 2.3.4 metrics
+  aris: [2, 5, 10, 25]
