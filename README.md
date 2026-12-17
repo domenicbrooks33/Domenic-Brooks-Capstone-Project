@@ -92,3 +92,6 @@ Results are cached under `outputs/<domain>__<normalizer>/`, so runs with a diffe
 - Watershed: add `config/watersheds/<id>.yaml` (exact selector recommended: `field: objectid`, `match: equals`) and list it in `study.yaml`.
 - Normalizer (e.g. PRISM or another climatology grid): copy `normalizers/example_generic_grid.yaml`, then run with `overrides={"normalizer": "<name>"}`.
 - Rescaling method: add a function to `rescale.METHODS` and its name to `config.METHODS`.
+
+## References
+Wright, D. B., R. Mantilla, and C. D. Peters-Lidard, 2017: A remote sensing-based tool for assessing rainfall-driven hazards. Environ. Modell. Software, 90, 34–54, https://doi.org/10.1016/j.envsoft.2016.12.006.
