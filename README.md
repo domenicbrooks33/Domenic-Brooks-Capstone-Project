@@ -1,90 +1,94 @@
 # SST Capstone Project
 
-Stochastic storm transposition (SST) for watershed precipitation frequency on Oʻahu, following the RainyDay method
-(Wright et al., 2017). The computation lives in a small Python package (`src/sstcap`). The notebooks run each step and
-**define their own plotting code**, so you can see and change colours, labels and extents where the figure is made.
+Hello! This is repo for my Capstone project as part of the UIUC Weather and Climate Risk Analaysis Master's Program. The study investigates stochastic storm transposition (SST)
+and its use in watershed precipitation frequnecy analysis in complex terrain, specifially looking at how climatological (or "isopercental") rescaling of storm
+transpositions changes the SST-dervied PF. For this study, I adapt the SST framework established by the **RainyDay** Python package (Wright et al. 2017).
 
-**First semester research question:** how do **direct** and **isopercental** transposition differ when both resample the island-wide **I**
-catalog with uniform placement? References: the **W** catalog resampled at home (control) and the observed watershed PF curve.
+**Main Goal:** To examine the sensitivities of different rescaling methods and transposition domain definitions on output watershed PF using SST in Hawaii, where no previous PF studies using SST have been conducted.
+
+**First Semester Research Question:** How does isopercental rescaling change the SST-derived watershed PF curve relative to direct transposition, and how does each compare with the watershed's observed annual maxima? 
+
+Study setup: Ala Wai and Waimea watersheds on Oahu, Hawaii, Longman daily rainfall (1990-2014, Oct-Apr only), 72-h storms, NOAA Atlas 14 5-yr 72-h depths as basis for rescaling.
 
 ## Layout
+
 ```
 SST Capstone Project/
-├─ config/
-│  ├─ study.yaml                 # paths and every study setting (one section per methods step)
-│  ├─ domains/oahu_all.yaml      # transposition domain (precipitation data only; independent of the normalizer)
-│  ├─ normalizers/               # isopercental re-scaling fields: atlas14_5yr_72h.yaml, example_generic_grid.yaml
-│  └─ watersheds/                # one selector file per watershed (ala_wai.yaml, waimea.yaml)
-├─ src/sstcap/
-│  ├─ study.py      # Study: runs and caches each step (start here)
-│  ├─ config.py     # config loading, paths, cache keys
-│  ├─ data.py       # precipitation windows, grid, DEM, normalizer loading
-│  ├─ watershed.py  # fractional mask, footprint, centroid
-│  ├─ domain.py     # domain mask, valid positions, normalizer coverage
-│  ├─ fftcorr.py    # FFT "valid" cross-correlation (footprint mean at every position at once)
-│  ├─ catalog.py    # window scan, I / W scoring, RainyDay storm selection
-│  ├─ rescale.py    # direct and isopercental watershed means at every position
-│  ├─ sst.py        # samplers, Poisson resampling, return levels, year bootstrap
-│  ├─ observed.py   # observed annual maxima, Weibull, GEV (L-moments), bootstrap
-│  └─ compare.py    # RQ1 metrics (ratio, log distance, within band)
-├─ notebooks/       # 00–05, one per methods step (below)
-├─ tests/           # pytest
-├─ environment.yml, pyproject.toml
-└─ outputs/         # created on first run: cached results and figures (not tracked)
+  config/
+    study.yaml             paths and all study settings
+    domains/oahu_all.yaml  transposition domain
+    normalizers/           rescaling fields (atlas14_5yr_72h.yaml, example_generic_grid.yaml)
+    watersheds/            one selector file per watershed (ala_wai.yaml, waimea.yaml)
+  src/sstcap/
+    study.py      runs and caches each step (start here)
+    config.py     config loading, paths, cache keys
+    data.py       precipitation windows, grid, DEM, normalizer
+    watershed.py  fractional mask, footprint, centroid
+    domain.py     domain mask, valid positions, normalizer coverage
+    fftcorr.py    FFT cross-correlation (footprint mean at every position)
+    catalog.py    window scan, I and W catalogs, RainyDay storm selection
+    rescale.py    direct and isopercental watershed means
+    sst.py        Poisson resampling, return levels, year bootstrap
+    observed.py   observed annual maxima, Weibull, GEV (L-moments), bootstrap
+    compare.py    isopercental effect and reference ratios
+  notebooks/      00-06, run in order
+  tests/          pytest
+  outputs/        created on first run (cached results and figures, not tracked)
+  environment.yml, pyproject.toml
 ```
 
-## Setup (Windows, Conda)
+## Setup (Conda)
+
 ```
-cd "D:\Capstone Project\SST Capstone Project"
 conda env create -f environment.yml
 conda activate sstcap
-python -m pytest -q
-jupyter lab
 ```
-Paths in `config/study.yaml` are relative to the project folder and expect the data one level up (`..\data\...`), as in RDSST.
-Without `pip install -e .`, the notebooks still find the package through `src/`.
 
-## Notebooks (run in order)
-| Notebook | Paper section | What it does |
-|---|---|---|
-| `00_inputs` | 2.1.2 | Grid, wet-season record, cells with data, DEM, normalizer; study-area, mean-daily-precipitation and normalizer maps |
-| `01_watershed_domain` | 2.2.1–2.2.2 | Footprints, valid positions, normalizer coverage, isopercental factor maps |
-| `02_storm_catalogs` | 2.2.3 | I and W catalogs, separation check, storm-position and single-storm maps |
-| `03_transposition` | 2.2.4 | Grid shift before/after; direct vs isopercental for one storm at every position |
-| `04_sst_pf_curves` | 2.2.5, 2.3 | SST, year bootstrap, observed GEV, PF-curve figure |
-| `05_rq1_comparison` | 2.3.4 | PF curves for direct vs. isopercental transposition; ratio figure |
-| `06_isopercental_diagnostics` | 2.3.5 | Diagnostic metrics to investigate results |
+Paths in `config/study.yaml` are relative to the project folder and expect the data one level up (`..\data\...`)
 
-Each notebook starts with the same setup cell, and each map notebook has a **map frame** cell containing every plotting setting
-and helper: ChaseSpectral precipitation colours (`cmweather`), Esri shaded relief (`contextily`), degree ticks, dashed grid, Hawaiʻi
-inset, and watershed colours (`WS_COLOURS`). Edit them there. Set `BASEMAP = False` (or env `SSTCAP_BASEMAP=0`) to draw offline.
-Figures are saved to `outputs/figures/`.
+## Notebooks
+
+| Notebook | Purpose |
+|---|---|
+| 00_inputs | Grid, wet-season record, DEM, normalizer. Study area, mean daily precipitation, and Atlas 14 maps |
+| 01_watershed_domain | Footprints and valid positions |
+| 02_storm_catalogs | I and W catalogs, storm separation check, storm maps |
+| 03_transposition | Direct and isopercental transposition example for one storm |
+| 04_sst_pf_curves  | SST runs, year bootstrap, observed GEV |
+| 05_rq1_comparison | PF curves, isopercental effect, reference ratios |
+| 06_isopercental_diagnostics | Relative wetness, isopercental factor, annual-maximum draws, below-2-year fraction |
+
+Each notebook roughly corresponds to each step in the methodology. Figures are saved to `outputs/figures/`.
 
 ## Using the package
+
 ```python
 from sstcap.study import Study
-study = Study("config/study.yaml")                        # or Study(cfg, overrides={"normalizer": "my_grid"})
-inp = study.inputs();  dom, wss = study.domain()
+study = Study("config/study.yaml")
+inp = study.inputs()
+dom, wss = study.domain()
 cat = study.catalog("ala_wai", "I")
-res = study.sst("ala_wai", "I")                            # {'sortrain', 'levels', 'info'}
-curves = study.curves("ala_wai", with_bootstrap=True)      # tidy table: curve, method, ARI, mean, min, max, boot_lo, boot_hi
+res = study.sst("ala_wai", "I")
+curves = study.curves("ala_wai", with_bootstrap=True)
 am, obs = study.observed("ala_wai")
 ```
-Results are cached under `outputs/<domain>__<normalizer>/`, so runs with a different domain or normalizer never overwrite
-each other. A cache is reused only if its settings are unchanged. Pass `force=True` to recompute.
 
-## Method conventions
-- **Season / duration:** wet season (Oct–Apr) only. A window is 72 h of consecutive retained days, labelled by its last day.
-- **Storm separation:** kept storms' **end times are ≥ 144 h apart**, i.e. ≥ 72 h between one 72-h window's end and the next one's start (RainyDay `TIMESEPARATION`).
-- **Catalog size:** 250 storms (≈10 per year over 1990–2014). Storm rate λ = storms ÷ years that contain a catalog storm (RainyDay).
-- **Position:** stored as the footprint's top-left cell (anchor). Maps draw it at the footprint-centre cell, which is the anchor plus a fixed offset (`Watershed.centre_offset`). Both describe the same placement.
-- **Direct:** watershed mean of the transposed storm. **Isopercental:** each cell scaled by \(A_t/A_s\) (normalizer at target over source), then averaged.
-- **Zero rule:** a position whose footprint cells are all < 0.5 mm reads 0 (RainyDay).
-- **Normalizer coverage:** isopercental needs a positive normalizer value at every domain cell. Missing cells contribute 0, and a warning is printed.
+Results are cached under `outputs/<domain>__<normalizer>/`, so runs with a different domain or normalizer don't overwrite each other. A cache is only reused if its settings haven't changed. Pass `force=True` to recompute.
+
+## Method notes
+
+- Season and duration: Oct-Apr only. A window is 72 h of consecutive retained days, labeled by its last day.
+- Storm separation: kept storms end at least 144 h apart (RainyDay TIMESEPARATION convention).
+- Catalog size: 250 storms, about 10 per year. Storm rate = storms / years containing a catalog storm.
+- Position: stored as the footprint's top-left cell. Maps plot it at the footprint center cell (fixed offset). Both describe the same placement.
+- Direct: footprint mean of the transposed storm, no rescaling.
+- Isopercental: each cell is rescaled as P_t = (P_s / A_s) * A_t, then averaged over the footprint.
+- Pairing: direct and isopercental use the same random draws (same storms, counts, and positions).
+- Zero rule: a position whose footprint cells are all below 0.5 mm reads 0 (RainyDay convention).
+- Normalizer coverage: isopercental needs a positive normalizer value at every domain cell. Missing cells contribute 0 and a warning is printed.
 
 ## Adding things
-- **A watershed:** add `config/watersheds/<id>.yaml` (exact selector recommended: `field: objectid`, `match: equals`) and list it in `study.yaml`. A selector that matches features outside the precipitation grid (another island) raises an error.
-- **A normalizer** (e.g. PRISM or another gridded climatology): copy `normalizers/example_generic_grid.yaml`, then run with `overrides={"normalizer": "<name>"}`.
-- **A re-scaling method:** add a function to `rescale.METHODS` and its name to `config.METHODS`.
 
-
+- Watershed: add `config/watersheds/<id>.yaml` (exact selector recommended: `field: objectid`, `match: equals`) and list it in `study.yaml`.
+- Normalizer (e.g. PRISM or another climatology grid): copy `normalizers/example_generic_grid.yaml`, then run with `overrides={"normalizer": "<name>"}`.
+- Rescaling method: add a function to `rescale.METHODS` and its name to `config.METHODS`.
